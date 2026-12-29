@@ -16,6 +16,12 @@ from deploy.manager.errors import ManagerError
 
 
 class WindowsPackageContracts(unittest.TestCase):
+    def test_windows_build_bundles_pywin32_timezone(self):
+        # pywintypes.Time imports win32timezone lazily; a frozen build without
+        # it fails on every win32file.GetFileInformationByHandle call.
+        source = (ROOT/'scripts/build-windows.py').read_text(encoding='utf-8')
+        self.assertIn("'win32timezone'", source)
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix='windows-package-contract-')
         self.root = Path(self.temporary.name)

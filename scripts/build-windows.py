@@ -74,7 +74,11 @@ def main():
     modules = {Path(name).stem for name in selected if Path(name).suffix == '.py' and len(Path(name).parts) == 2}
     modules.discard('main')
     modules.update({'pystray', 'pystray._win32', 'PIL.Image', 'uvicorn.logging', 'uvicorn.loops.asyncio', 'uvicorn.protocols.http.httptools_impl',
-        'uvicorn.protocols.websockets.websockets_impl', 'uvicorn.lifespan.on', 'openai', 'websockets.legacy.client'})
+        'uvicorn.protocols.websockets.websockets_impl', 'uvicorn.lifespan.on', 'openai', 'websockets.legacy.client',
+        # pywintypes.Time imports win32timezone lazily, so PyInstaller cannot
+        # discover it.  Without it win32file.GetFileInformationByHandle and
+        # every handle-pinned directory read fail in the frozen application.
+        'win32timezone'})
     modules.update('utils.' + Path(name).stem for name in selected if name.startswith('worker/utils/') and Path(name).suffix == '.py')
     (stage / 'pyinstaller-input.json').write_text(json.dumps({'datas': datas, 'hiddenimports': sorted(modules)}), encoding='utf-8')
     environment = dict(os.environ, XIANYU_WINDOWS_SOURCE_ROOT=str(ROOT), XIANYU_WINDOWS_BUILD_STAGE=str(stage), PYTHONUTF8='1')
